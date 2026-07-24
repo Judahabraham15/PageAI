@@ -1,0 +1,338 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Type - previously injected by next/font/google via a className on <body>.
+     Fonts are now self-hosted via @fontsource (imported in src/main.tsx,
+     which also gives the app working typography fully offline, in keeping
+     with Page.AI's "works with zero connection" positioning) and the actual
+     family names are defined as CSS variables below, so `inline` still
+     resolves them the same way it did before. */
+  --font-display: var(--font-space-grotesk);
+  --font-body: var(--font-inter);
+  --font-mono: var(--font-plex-mono);
+}
+
+:root {
+  --font-space-grotesk: "Space Grotesk", sans-serif;
+  --font-inter: "Inter", sans-serif;
+  --font-plex-mono: "IBM Plex Mono", monospace;
+}
+
+@theme {
+  /* Color system - "paper & signal"
+     A warm offline paper tone paired with a decisive signal blue.
+     The blue is literal: it's the one signal Page.AI never needs.
+
+     Deliberately NOT `@theme inline` - these are plain values, and without
+     `inline` Tailwind keeps them as `var(--color-x)` references inside the
+     generated utilities (e.g. `.bg-paper { background-color: var(--color-paper) }`)
+     instead of baking in the literal hex at build time. That's what lets the
+     `.dark` overrides below actually retheme every `bg-*`/`text-*`/`border-*`
+     utility at runtime instead of only the hand-written CSS rules. */
+  --color-paper: #f6eee1;
+  --color-paper-deep: #efe1c9;
+  --color-line: #e2d2b8;
+  --color-ink: #16213a;
+  --color-ink-soft: #565f78;
+  --color-ink-faint: #8a8c9c;
+  --color-signal: #2e5fea;
+  --color-signal-deep: #1d3f9e;
+  --color-signal-soft: #dbe5fc;
+  --color-ember: #bd5423;
+  --color-ember-soft: #f2ded0;
+  --color-moss: #52795f;
+  --color-moss-soft: #dfe8dd;
+
+  --color-surface-1: rgba(255, 255, 255, 0.55);
+  --color-surface-2: rgba(255, 255, 255, 0.32);
+  --color-surface-hover: rgba(255, 255, 255, 0.8);
+
+  /* The app's solid branded pill button (dark fill, cream text). Deliberately
+     NOT redefined under .dark - ink/paper swap roles for readability in dark
+     mode, but this specific "solid CTA" fill is meant to read the same,
+     consistently branded pill in both themes rather than inverting to a
+     bright block. */
+  --color-cta: #16213a;
+  --color-cta-text: #f6eee1;
+
+  --shadow-glass:
+    0 1px 1px rgba(22, 33, 58, 0.03), 0 12px 32px -16px rgba(22, 33, 58, 0.18);
+  --shadow-lift:
+    0 1px 1px rgba(22, 33, 58, 0.04), 0 24px 48px -20px rgba(22, 33, 58, 0.28);
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Dark mode - "ink & signal, after dark". Ink and paper swap roles rather
+   than fading to grey, so the theme still feels like the same brand. */
+.dark {
+  color-scheme: dark;
+
+  --color-paper: #14192b;
+  --color-paper-deep: #0d1120;
+  --color-line: #2b3454;
+  --color-ink: #f3ede0;
+  --color-ink-soft: #b6b3c6;
+  --color-ink-faint: #7c7a90;
+  --color-signal: #4d76f0;
+  --color-signal-deep: #a3bafa;
+  --color-signal-soft: #1f2c52;
+  --color-ember: #e39868;
+  --color-ember-soft: #3a2c20;
+  --color-moss: #82d19c;
+  --color-moss-soft: #1d2f24;
+
+  --color-surface-1: rgba(255, 255, 255, 0.07);
+  --color-surface-2: rgba(255, 255, 255, 0.04);
+  --color-surface-hover: rgba(255, 255, 255, 0.12);
+
+  --shadow-glass:
+    0 1px 1px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.55);
+  --shadow-lift:
+    0 1px 1px rgba(0, 0, 0, 0.35), 0 24px 48px -20px rgba(0, 0, 0, 0.65);
+}
+
+
+/* A handful of marketing sections (Footer, the phone mockup) are art-directed
+   to always look dark, regardless of site theme - pin their tokens back to
+   the light-mode values so they don't invert into a bright block. */
+.theme-fixed-dark {
+  color-scheme: dark;
+  --color-paper: #f6eee1;
+  --color-paper-deep: #efe1c9;
+  --color-line: #e2d2b8;
+  --color-ink: #16213a;
+  --color-ink-soft: #565f78;
+  --color-ink-faint: #8a8c9c;
+  --color-signal: #2e5fea;
+  --color-signal-deep: #1d3f9e;
+  --color-signal-soft: #dbe5fc;
+  --color-ember: #bd5423;
+  --color-ember-soft: #f2ded0;
+  --color-moss: #52795f;
+  --color-moss-soft: #dfe8dd;
+  --color-surface-1: rgba(255, 255, 255, 0.55);
+  --color-surface-2: rgba(255, 255, 255, 0.32);
+  --color-surface-hover: rgba(255, 255, 255, 0.8);
+}
+
+html {
+  transition: background-color 0.3s ease;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+::selection {
+  background: var(--color-signal);
+  color: white;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+
+
+/* Real glass: a bright top-left sheen, a darker bottom-right falloff, an inner
+   rim light on the top edge, and enough saturation lift that whatever sits
+   behind the card still tints it - not just a flat white overlay. */
+.glass-card {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.22) 55%,
+    rgba(255, 255, 255, 0.3) 100%
+  );
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 0 0 1px rgba(22, 33, 58, 0.04),
+    var(--shadow-glass);
+}
+.dark .glass-card {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.02) 55%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.3),
+    var(--shadow-glass);
+}
+
+.glass-card-deep {
+  position: relative;
+  background: linear-gradient(
+    155deg,
+    rgba(38, 52, 84, 0.95) 0%,
+    rgba(16, 24, 43, 0.92) 100%
+  );
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    var(--shadow-lift);
+}
+.dark .glass-card-deep {
+  background: linear-gradient(
+    155deg,
+    rgba(8, 12, 26, 0.95) 0%,
+    rgba(3, 5, 12, 0.92) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+
+
+@keyframes bars-fill {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.bar-anim-1 {
+  animation: bars-fill 2.2s ease-in-out infinite;
+  animation-delay: 0ms;
+  transform-origin: bottom;
+}
+.bar-anim-2 {
+  animation: bars-fill 2.2s ease-in-out infinite;
+  animation-delay: 160ms;
+  transform-origin: bottom;
+}
+.bar-anim-3 {
+  animation: bars-fill 2.2s ease-in-out infinite;
+  animation-delay: 320ms;
+  transform-origin: bottom;
+}
+.bar-anim-4 {
+  animation: bars-fill 2.2s ease-in-out infinite;
+  animation-delay: 480ms;
+  transform-origin: bottom;
+}
+
+
+
+/* Nav link underline sweep */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Small pop-in for interactive icons/badges */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animate-pop-in {
+  animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-page-in {
+  animation: page-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes flame-flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  25% {
+    transform: scale(1.04) rotate(-1.5deg);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(0.98) rotate(1deg);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.03) rotate(-0.5deg);
+    opacity: 0.97;
+  }
+}
+.animate-flame-flicker {
+  animation: flame-flicker 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .bar-anim-1,
+  .bar-anim-2,
+  .bar-anim-3,
+  .bar-anim-4 {
+    animation: none;
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  .animate-pop-in,
+  .animate-flame-flicker,
+  .animate-page-in {
+    animation: none;
+  }
+  .nav-link::after {
+    transition: none;
+  }
+}
